@@ -34,6 +34,7 @@
   qq-cli = pkgs.callPackage ./qq-cli.nix { };
   vid2gif = pkgs.callPackage ./vid2gif/default.nix { };
   sprigo = pkgs.callPackage ./sprigo { };
+  vid2gif = pkgs.callPackage ./vid2gif/default.nix { };
   worktree-cli = pkgs.callPackage ./worktree-cli/default.nix { };
 }
 // (
