@@ -131,7 +131,7 @@ in
       enable = true;
       settings = {
         alias = cfg.aliases;
-        push.default = "matching";
+        push.default = "simple";
         pull = {
           rebase = true;
           ff = "only";
