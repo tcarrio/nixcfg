@@ -161,6 +161,7 @@
 
         # Individual mixins external host trees compose into their builds
         # (host trees cannot reach nixcfg's mixin directory by path).
+        agenix-pq = import ./modules/nixos/services/agenix-pq;
         grub-legacy-boot = import ./nixos/mixins/hardware/grub-legacy-boot.nix;
         media-group = import ./nixos/mixins/permissions/groups/media.nix;
         users-archon = import ./nixos/mixins/users/archon;

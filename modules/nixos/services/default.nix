@@ -1,6 +1,7 @@
 _: {
   imports = [
     ./acme.nix
+    ./agenix-pq
     ./flatpak.nix
     ./happy-coder.nix
     ./mopidy.nix
