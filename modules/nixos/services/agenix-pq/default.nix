@@ -54,19 +54,20 @@ in
       #    enable mints the key before the first decrypt attempt. The
       #    agenix module only DEFINES agenixNewGeneration when age.secrets
       #    is non-empty — a secret-less host (fresh droplet, module
-      #    enabled pre-secrets) has no such script, and an unconditional
-      #    deps assignment would force the option and fail eval ("accessed
-      #    but has no value defined"). mkIf on the same condition keeps
-      #    the empty case untouched.
+      #    enabled pre-secrets) has no such script. Even a mkIf'd deps
+      #    assignment instantiates the submodule and leaves `text`
+      #    undefined, so the stub carries mkDefault "" (loses to agenix's
+      #    real text whenever that exists) and the deps edge is gated on
+      #    the same condition agenix uses.
       #  - systemd (sysusers/userborn hosts): a sysinit oneshot ordered
       #    before agenix-install-secrets.service.
       system.activationScripts.agenixPqKeygen = {
         text = "${keygen}/bin/agenix-pq-keygen";
         deps = [ "specialfs" ];
       };
-      system.activationScripts.agenixNewGeneration.deps =
-        lib.mkIf (config.age.secrets != { }) [ "agenixPqKeygen" ];
-
+      system.activationScripts.agenixNewGeneration = {
+        text = lib.mkDefault "";
+        deps = lib.mkIf (config.age.secrets != { }) [ "agenixPqKeygen" ];
       };
 
       systemd.services.agenix-pq-keygen = {
