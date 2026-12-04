@@ -50,8 +50,17 @@ in
 
     services.tailscale = {
       enable = true;
-      extraSetFlags = lib.optionals cfg.exitNode.enable [ "--advertise-exit-node" ];
-      extraUpFlags = lib.optionals cfg.ssh.enable [ "--ssh" ];
+      # extraSetFlags, NOT extraUpFlags: the nixpkgs module embeds set
+      # flags in the tailscaled unit's ExecStartPost `tailscale set`, so
+      # any flag variance changes the unit -> restart -> prefs reapply.
+      # extraUpFlags only run at authkey enrollment — hosts with
+      # persisted /var/lib/tailscale never re-run `up` and silently
+      # drift (observed 2026-12-04: mailgw enrolled before oxc
+      # services.tailscale.ssh existed, RunSSH stayed false across
+      # every deploy).
+      extraSetFlags =
+        lib.optionals cfg.exitNode.enable [ "--advertise-exit-node" ]
+        ++ lib.optionals cfg.ssh.enable [ "--ssh" ];
     };
 
     # tailscale serve units
