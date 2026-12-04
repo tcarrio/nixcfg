@@ -132,14 +132,21 @@ in
     # the agenix module uses:
     #  - activation scripts (default): agenixNewGeneration deps on our
     #    agenixPqKeygen script, so `nixos-rebuild switch` on a fresh
-    #    enable mints the key before the first decrypt attempt.
+    #    enable mints the key before the first decrypt attempt. The
+    #    agenix module only DEFINES agenixNewGeneration when age.secrets
+    #    is non-empty — a secret-less host (fresh droplet, module
+    #    enabled pre-secrets) has no such script, and an unconditional
+    #    deps assignment would force the option and fail eval ("accessed
+    #    but has no value defined"). mkIf on the same condition keeps
+    #    the empty case untouched.
     #  - systemd (sysusers/userborn hosts): a sysinit oneshot ordered
     #    before agenix-install-secrets.service.
     system.activationScripts.agenixPqKeygen = {
       text = "${keygenScript}/bin/agenix-pq-keygen";
       deps = [ "specialfs" ];
     };
-    system.activationScripts.agenixNewGeneration.deps = [ "agenixPqKeygen" ];
+    system.activationScripts.agenixNewGeneration.deps =
+      lib.mkIf (config.age.secrets != { }) [ "agenixPqKeygen" ];
 
     systemd.services.agenix-pq-keygen = {
       description = "Generate the post-quantum age host key for agenix";
