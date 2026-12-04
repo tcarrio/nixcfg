@@ -65,7 +65,11 @@ in
   "services/netbird/token.age" = mkPublicKeys autoMeshSystems;
   "services/tailscale/token.age" = mkPublicKeys autoMeshSystems;
   # orca's service secrets now live in the eru repo (eru/secrets);
-  # hosts migrating to eru carry their secrets there.
+  # hosts migrating to eru carry their secrets there. autoMeshSystems
+  # shrank with the fleet move — the .age files below still carry the
+  # OLD (larger) recipient sets until the next `agenix -r` rekey with a
+  # decrypt identity (backup-age or obsidian); rules are the source of
+  # truth for every future edit/rekey.
   "services/hoarder/env.age" = mkPublicKeys [ ];
 
   "network-shares/ds418/smb.conf.age" = mkPublicKeys [ ];
