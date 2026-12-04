@@ -153,6 +153,25 @@ Other platforms:
 
 ## Re-keying an existing setup to PQ keys
 
+> **ALL-OR-NOTHING, PER FILE.** age 1.3+ REFUSES to encrypt a file to a
+> mix of post-quantum and classic recipients:
+>
+> ```
+> age: error: incompatible recipients: can't mix post-quantum and classic
+> recipients, or the file would be vulnerable to quantum computers
+> ```
+>
+> This is a spec-level rule (C2SP/age), not a version gate — one classic
+> recipient (an `age1` X25519 key, an ssh-rsa/ed25519 recipient, a
+> classic tofu identity) makes the whole file only classically secure,
+> so no tool will create the mix and no flag opts out. A migration that
+> "adds the PQ recipient alongside the classic ones" is therefore
+> impossible. Instead: mint PQ identities for EVERY recipient a file
+> carries (humans, backup escrow, tofu provider, each host), point every
+> rule at the PQ set, and rekey once — the sets switch class atomically.
+> Keep the classic private keys around: git history and old backups
+> still hold classic ciphertexts.
+
 Staged so the host never ends up unable to decrypt its secrets. Example
 uses orca + the eru repo layout; the same steps apply to any host.
 
@@ -176,21 +195,29 @@ The key persists at `/var/lib/agenix-pq/host-key`; from now on every
 rebuild regenerates only the `.pub` if missing. The `agenix-pq-pubkey`
 helper works identically on every platform variant (darwin, home-manager)
 — for a user-level key the default location is
-`~/.local/share/agenix-pq/key`.
+`~/.local/share/agenix-pq/key`. Collect the PQ pubkey of every OTHER
+recipient the host's secrets carry (human identities, backup escrow,
+tofu identity) the same way — see the warning above: they must all
+switch class together.
 
-**Stage 2 — add the recipient alongside the SSH recipient.** In
-`secrets/secrets.nix`, carry both recipients during the migration so a
-rollback to the pre-PQ generation still decrypts:
+**Stage 2 — rewrite the recipient sets all-PQ.** In
+`secrets/secrets.nix`, swap every classic recipient for its PQ
+successor in one change (keep the classic pubkey files around to decrypt
+historical ciphertexts — they are just never recipients again):
 
 ```nix
-orcaKeys = humanKeys ++ [
-  (readKey "orca-host.pub")    # ssh-rsa — keep during migration
-  (readKey "hosts/orca-pq.pub")  # age1pq1...
+humanKeys = map readKey [
+  "hosts/obsidian-pq.pub"     # was obsidian-host.pub (ssh-rsa)
+  "tcarrio-pq.pub"            # was obsidian-tcarrio.pub (ssh-rsa)
+  "backup-age-pq.pub"         # was backup-age.pub (age1 x25519)
 ];
+orcaKeys = humanKeys ++ [ (readKey "hosts/orca-pq.pub") ];
 ```
 
 **Stage 3 — rekey.** agenix (built from this pin) handles `age1pq1`
-recipients natively:
+recipients natively; the operator identity for the rekey is the still
+valid CLASSIC key (it must decrypt the old files; the new ciphertexts
+come out PQ):
 
 ```console
 $ cd ~/Code/eru
