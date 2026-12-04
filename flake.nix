@@ -178,6 +178,7 @@
         copy-files = import ./modules/home-manager/copy-files.nix;
         apt = import ./modules/home-manager/apt.nix;
         endcord = import ./modules/home-manager/endcord.nix;
+        agenix-pq = import ./modules/home-manager/services/agenix-pq.nix;
         github = import ./modules/home-manager/github.nix;
         harlequin = import ./modules/home-manager/harlequin.nix;
         palette = import ./modules/home-manager/palette.nix;
@@ -189,8 +190,15 @@
       };
       darwinModules = {
         default = import ./modules/darwin/default.nix;
+        agenix-pq = import ./modules/darwin/services/agenix-pq.nix;
         desktop = import ./modules/darwin/desktop/default.nix;
         services = import ./modules/darwin/services/default.nix;
+      };
+
+      # numtide/system-manager modules for non-NixOS Linux hosts
+      # (host-level agenix-pq identity; no agenix runtime there).
+      systemManagerModules = {
+        agenix-pq = import ./modules/system-manager/agenix-pq.nix;
       };
 
       # Library helpers (mkHome/mkHost/mkDarwin/mkOverlays/forAll*) for
@@ -551,6 +559,11 @@
 
     agenix.url = "github:ryantm/agenix";
     agenix.inputs.nixpkgs.follows = "nixpkgs";
+
+    # system-manager for non-NixOS Linux hosts (greybox); follows this
+    # flake's nixpkgs pin so its modules eval against matching libs.
+    system-manager.url = "github:numtide/system-manager";
+    system-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
