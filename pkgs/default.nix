@@ -17,6 +17,9 @@
   awsesh = pkgs.callPackage ./awsesh.nix { };
   bluebox = pkgs.callPackage ./bluebox { };
   gh-composer-auth = pkgs.callPackage ./gh-composer-auth.nix { };
+  # Built with trunk's buildGoModule: go.mod requires Go 1.27.4+, newer than
+  # the Go in nixpkgs 26.05 and nixpkgs-unstable as locked.
+  network-doctor = pkgs.trunk.callPackage ./network-doctor.nix { };
   kube-rsync = pkgs.callPackage ./kube-rsync/default.nix { };
   # TODO: Fix non-Darwin build issue
   # mac-launcher = pkgs.callPackage ./mac-launcher.nix { inherit pkgs; };

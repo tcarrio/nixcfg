@@ -95,6 +95,22 @@
               flyctl
             ]);
         };
+      # Dev environment for pkgs/network-doctor.nix; Go comes from trunk
+      # because the project's go.mod outpaces the pinned stable/unstable Go.
+      networkDoctorShell =
+        system:
+        mkSystemFlakeShell system (
+          { pkgs, ... }:
+          {
+            inputsFrom = [ self.packages.${system}.network-doctor ];
+            packages = with pkgs.trunk; [
+              go
+              gopls
+              golangci-lint
+              delve
+            ];
+          }
+        );
     in
     {
       # Library surface: every module individually addressable for external
@@ -446,6 +462,7 @@
               }
             );
             dev = default;
+            network-doctor = networkDoctorShell system;
           }
         ))
         // (libx.forAllLinux (
@@ -472,6 +489,7 @@
             );
             default = dev;
             dev = mkFlakeShell devShellFactory;
+            network-doctor = networkDoctorShell system;
           }
           // devshells.devShells.${system}
         ));
