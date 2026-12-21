@@ -20,7 +20,12 @@
   };
 
   config = lib.mkIf config.oxc.desktop.discord.enable {
+    # discord-krisp came from the Chaotic Nyx overlay, which no longer ships
+    # it; fall back to plain discord when the attribute is absent.
     environment.systemPackages =
-      if config.oxc.desktop.discord.krisp then [ pkgs.discord-krisp ] else [ pkgs.discord ];
+      if config.oxc.desktop.discord.krisp && pkgs ? discord-krisp then
+        [ pkgs.discord-krisp ]
+      else
+        [ pkgs.discord ];
   };
 }

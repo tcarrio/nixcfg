@@ -559,7 +559,9 @@
             ]);
           };
         })
-        // localPackages
+        # Darwin-only (etc.) packages stay out of other systems' outputs so
+        # `nix flake check` does not trip on meta.platforms.
+        // lib.filterAttrs (_: pkg: lib.meta.availableOn pkgs.stdenv.hostPlatform pkg) localPackages
       );
     };
 

@@ -19,6 +19,6 @@
     ];
 
     # required due to outdated version of Electron used for Logseq
-    nixpkgs.config.permittedInsecurePackages = [ "electron-39.8.10" ];
+    oxc.nixpkgs.permittedInsecurePackages = [ "electron-39.8.10" ];
   };
 }

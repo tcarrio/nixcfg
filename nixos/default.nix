@@ -110,14 +110,18 @@ in
         rsync
         vim
       ];
-    systemPackages = with pkgs; [
-      agenix
+    systemPackages = [
+      # Direct from the input, not pkgs.agenix: only mkNixos adds the agenix
+      # overlay; image generators and other consumers do not.
+      inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
+    ]
+    ++ (with pkgs; [
       pciutils
       psmisc
       unixtools.netstat
       unzip
       usbutils
-    ];
+    ]);
     variables = {
       EDITOR = lib.mkOverride 999 "vim";
       SYSTEMD_EDITOR = lib.mkOverride 999 "vim";

@@ -275,11 +275,11 @@
         "nixpkgs2505": "nixpkgs2505"
       },
       "locked": {
-        "lastModified": 1794114191,
-        "narHash": "sha256-vNLgiUuqCddJQGv+I/7IhwlWkLb2+7eduSz6Ah967Cs=",
+        "lastModified": 1797862717,
+        "narHash": "sha256-pIrLEv1zDrfLP4/6/oBeDGUO3fRY3cO/ySedsI7mMO4=",
         "owner": "tcarrio",
         "repo": "devshells",
-        "rev": "4ee2d54e3047f9a9deef91542b8d70aee19d2323",
+        "rev": "ca51f6aca1e29e150ded06498edaa07fb47a50af",
         "type": "github"
       },
       "original": {

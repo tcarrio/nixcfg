@@ -18,5 +18,8 @@
       ente-cli
       ente-desktop
     ];
+
+    # ente-desktop is built on an EOL Electron; drop once nixpkgs bumps it
+    oxc.nixpkgs.permittedInsecurePackages = [ "electron-41.10.7" ];
   };
 }
