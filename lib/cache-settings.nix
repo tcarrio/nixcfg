@@ -31,7 +31,13 @@ let
     keep-outputs = true;
 
     # Necessary for using flakes on this system.
-    experimental-features = "nix-command flakes pipe-operators";
+    # (List-typed since 26.11: nix.settings.experimental-features is
+    # listOf str on NixOS and renders identically in nix.conf.)
+    experimental-features = [
+      "nix-command"
+      "flakes"
+      "pipe-operators"
+    ];
 
     # Allows users/groups to utilize flake-specific settings
     trusted-users = [
