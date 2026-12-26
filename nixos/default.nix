@@ -55,7 +55,6 @@ in
 
   boot = {
     consoleLogLevel = 0;
-    initrd.verbose = false;
     kernelModules = [ "vhost_vsock" ];
     kernelParams = [
       "boot.shell_on_fail"

@@ -491,15 +491,22 @@ in
     };
 
     autoupdate = lib.mkOption {
-      type = lib.types.either (lib.types.enum [
-        "never"
-        "inherit"
-        "always"
-      ]) (lib.types.submodule { options.since = lib.mkOption {
-        type = lib.types.str;
-        example = "7d";
-        description = "Minimum time between upgrade checks: <n>d, <n>h or <n>m (bare number = days).";
-      }; });
+      type =
+        lib.types.either
+          (lib.types.enum [
+            "never"
+            "inherit"
+            "always"
+          ])
+          (
+            lib.types.submodule {
+              options.since = lib.mkOption {
+                type = lib.types.str;
+                example = "7d";
+                description = "Minimum time between upgrade checks: <n>d, <n>h or <n>m (bare number = days).";
+              };
+            }
+          );
       default = "never";
       example = {
         since = "7d";

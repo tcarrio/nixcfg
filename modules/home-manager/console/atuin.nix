@@ -19,6 +19,10 @@
   };
 
   config = lib.mkIf config.oxc.console.atuin.enable {
+    # Atuin owns Ctrl-R (up-arrow stays plain fish, see flags below).
+    # HM 26.11 warns when fzf's fish history widget binds it too.
+    programs.fzf.historyWidget.fish.command = lib.mkDefault "";
+
     programs.atuin = {
       enable = true;
       enableBashIntegration = true;

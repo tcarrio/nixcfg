@@ -222,15 +222,16 @@
       lib = libx;
     }
     // {
-      checks = libx.forAllSystems (
-        system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-        in
-        {
-          web-wrappers = import ./tests/web-wrappers.nix { inherit inputs pkgs system; };
-        }
-      );
+      checks = libx.forAllLinux (
+          system:
+          let
+            pkgs = nixpkgs.legacyPackages.${system};
+          in
+          {
+            # xdg.desktopEntries is Linux-only in home-manager 26.11
+            web-wrappers = import ./tests/web-wrappers.nix { inherit inputs pkgs system; };
+          }
+        );
 
       apps = libx.forAllSystems (
         system:
@@ -566,16 +567,13 @@
     };
 
   inputs = {
-    # Primary source from FlakeHub follows the current release cycle, e.g. 26.05.
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    # Primary source from FlakeHub follows the current release cycle, e.g. 26.11.
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
     # You can access packages and modules from different nixpkgs revs at the
     # same time. See 'unstable-packages' overlay in 'overlays/default.nix'.
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-trunk.url = "github:nixos/nixpkgs/master";
-    # TEMPORARY: security-patch requirement (nodejs_24 24.22.1 is on staging, not
-    # yet on master). Remove once it reaches master via staging-next.
-    nixpkgs-staging.url = "github:nixos/nixpkgs/staging";
 
     agenix.url = "github:ryantm/agenix";
     agenix.inputs.nixpkgs.follows = "nixpkgs";
@@ -588,7 +586,7 @@
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
 
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     # Chaotic's Nyx provides many additional packages like NordVPN
@@ -601,13 +599,12 @@
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 
     vscode-server.url = "github:msteen/nixos-vscode-server";
-    vscode-server.inputs.nixpkgs.follows = "nixpkgs";
 
     devshells.url = "github:tcarrio/devshells";
     devshells.inputs.nixpkgs.follows = "nixpkgs-unstable";
 
     # Darwin support with nix-darwin
-    nix-darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.05";
+    nix-darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.11";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
 
     # nixos-generators for sdcard and raw disk install generation

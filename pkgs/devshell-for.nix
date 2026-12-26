@@ -21,7 +21,6 @@ writeShellApplication {
       nixpkgs
       nixpkgs-unstable, unstable
       nixpkgs-trunk, trunk
-      nixpkgs-staging, staging
 
     Examples:
       devshell-for trunk nodejs_24
@@ -39,7 +38,6 @@ writeShellApplication {
       nixpkgs) input=nixpkgs ;;
       nixpkgs-unstable|unstable) input=nixpkgs-unstable ;;
       nixpkgs-trunk|trunk) input=nixpkgs-trunk ;;
-      nixpkgs-staging|staging) input=nixpkgs-staging ;;
       *)
         echo "devshell-for: unknown input '$1'" >&2
         usage >&2

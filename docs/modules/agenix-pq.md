@@ -39,7 +39,7 @@ age1pq1...   # ~2 KB single-line recipient
 
 Facts that make the module work without any custom tooling:
 
-- The nixpkgs pin for this flake (nixos-26.05) ships **age 1.3.2**, which
+- The nixpkgs pin for this flake (nixos-26.11) ships **age 1.4.0**, which
   encrypts to `age1pq1...` recipients and decrypts with hybrid identities
   out of the box. agenix's default decrypt binary (`age.ageBin = pkgs.age`)
   therefore already understands these keys — no override needed.
