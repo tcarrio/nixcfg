@@ -223,15 +223,15 @@
     }
     // {
       checks = libx.forAllLinux (
-          system:
-          let
-            pkgs = nixpkgs.legacyPackages.${system};
-          in
-          {
-            # xdg.desktopEntries is Linux-only in home-manager 26.11
-            web-wrappers = import ./tests/web-wrappers.nix { inherit inputs pkgs system; };
-          }
-        );
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          # xdg.desktopEntries is Linux-only in home-manager 26.11
+          web-wrappers = import ./tests/web-wrappers.nix { inherit inputs pkgs system; };
+        }
+      );
 
       apps = libx.forAllSystems (
         system:
