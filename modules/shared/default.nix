@@ -5,5 +5,6 @@ _: {
     ./ports.nix
     ./ssh.nix
     ./tailnet.nix
+    ./wait-for-http.nix
   ];
 }
