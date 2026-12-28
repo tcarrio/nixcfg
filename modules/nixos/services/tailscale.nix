@@ -44,10 +44,6 @@ let
         '';
     };
   };
-
-  # Any forwarding role (exit node or subnet router) needs the kernel
-  # to forward packets between tailscale0 and the LAN/ISP interfaces.
-  forwardingRoles = cfg.exitNode.enable || cfg.advertiseRoutes != [ ];
 in
 {
   options.oxc.services.tailscale = {
@@ -150,13 +146,12 @@ in
         ++ lib.optionals cfg.acceptRoutes [ "--accept-routes" ];
     };
 
-    # Forwarding roles need kernel IP forwarding — nixpkgs' tailscale
-    # module does not set it (exitNode hosts worked because their
-    # configs set it elsewhere; subnet routers fail without it).
-    boot.kernel.sysctl = lib.mkIf forwardingRoles {
-      "net.ipv4.ip_forward" = 1;
-      "net.ipv6.conf.all.forwarding" = 1;
-    };
+    # Forwarding roles (exitNode, advertiseRoutes) need kernel IP
+    # forwarding — host-base already sets net.ipv4.ip_forward and
+    # net.ipv6.conf.all.forwarding on EVERY host, so no sysctl here
+    # (a duplicate definition made orca's eval fail with "defined
+    # multiple times"; fixed 2026-12-28). If host-base ever scopes
+    # those away, re-add them here guarded by forwardingRoles.
 
     # tailscale serve units
     systemd.services = lib.mkMerge (map serveUnit cfg.services);
