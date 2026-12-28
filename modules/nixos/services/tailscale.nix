@@ -129,14 +129,11 @@ in
 
     services.tailscale = {
       enable = true;
-      # extraSetFlags, NOT extraUpFlags: the nixpkgs module embeds set
-      # flags in the tailscaled unit's ExecStartPost `tailscale set`, so
-      # any flag variance changes the unit -> restart -> prefs reapply.
-      # extraUpFlags only run at authkey enrollment — hosts with
-      # persisted /var/lib/tailscale never re-run `up` and silently
-      # drift (observed 2026-12-04: mailgw enrolled before oxc
-      # services.tailscale.ssh existed, RunSSH stayed false across
-      # every deploy).
+      # extraSetFlags, NOT extraUpFlags: extraUpFlags only run at
+      # authkey enrollment — hosts with persisted /var/lib/tailscale
+      # never re-run `up` and silently drift (observed 2026-12-04:
+      # mailgw enrolled before oxc services.tailscale.ssh existed,
+      # RunSSH stayed false across every deploy).
       extraSetFlags =
         lib.optionals cfg.exitNode.enable [ "--advertise-exit-node" ]
         ++ lib.optionals (cfg.advertiseRoutes != [ ]) [
@@ -146,15 +143,46 @@ in
         ++ lib.optionals cfg.acceptRoutes [ "--accept-routes" ];
     };
 
+    # Flag changes self-apply on deploy: this nixpkgs pin applies
+    # extraSetFlags via a SEPARATE oneshot (tailscaled-set.service,
+    # Wants of tailscaled). A plain oneshot goes INACTIVE after
+    # running, and switch-to-configuration never restarts inactive
+    # units — a flag change alone left the new script on disk
+    # unexecuted (observed 2026-12-28: advertise-routes present in
+    # the deployed unit, prefs stayed null until manual start).
+    # RemainAfterExit keeps the oneshot active(exited) after its
+    # first run, so a changed script gets restarted — re-running
+    # `tailscale set` — WITHOUT touching the daemon: no mesh blip.
+    # First deploy of this behavior still needs one manual
+    # `systemctl start tailscaled-set` (the unit is inactive until
+    # then); boots are covered by the Wants= pull.
+    #
+    # tailscale serve units (below) merge into the same attrset.
+    systemd.services =
+      lib.mkMerge (
+        [
+          {
+            tailscaled-set = {
+              serviceConfig.RemainAfterExit = true;
+              # ExecStart (the generated script path) is the trigger:
+              # it changes exactly when the flags change. Real NixOS
+              # resolves it to a single string; lib.toList also
+              # tolerates a list.
+              restartTriggers =
+                lib.toList
+                config.systemd.services.tailscaled-set.serviceConfig.ExecStart;
+            };
+          }
+        ]
+        ++ map serveUnit cfg.services
+      );
+
     # Forwarding roles (exitNode, advertiseRoutes) need kernel IP
     # forwarding — host-base already sets net.ipv4.ip_forward and
     # net.ipv6.conf.all.forwarding on EVERY host, so no sysctl here
     # (a duplicate definition made orca's eval fail with "defined
     # multiple times"; fixed 2026-12-28). If host-base ever scopes
     # those away, re-add them here guarded by forwardingRoles.
-
-    # tailscale serve units
-    systemd.services = lib.mkMerge (map serveUnit cfg.services);
 
     # firewall integration
     networking = {
