@@ -167,10 +167,14 @@ in
               # ExecStart (the generated script path) is the trigger:
               # it changes exactly when the flags change. Real NixOS
               # resolves it to a single string; lib.toList also
-              # tolerates a list.
-              restartTriggers =
-                lib.toList
-                config.systemd.services.tailscaled-set.serviceConfig.ExecStart;
+              # tolerates a list. GUARD: with every extraSetFlag off
+              # (no ssh/routes/exit-node/accept-routes) the nixpkgs
+              # module omits ExecStart entirely and the bare reference
+              # fails eval ("attribute 'ExecStart' missing", mailgw
+              # 2026-12-29) — no flags means nothing to restart on.
+              restartTriggers = lib.optionals
+                (config.systemd.services.tailscaled-set.serviceConfig ? ExecStart)
+                (lib.toList config.systemd.services.tailscaled-set.serviceConfig.ExecStart);
             };
           }
         ]
