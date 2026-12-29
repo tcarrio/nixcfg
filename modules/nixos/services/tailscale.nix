@@ -139,7 +139,13 @@ in
         ++ lib.optionals (cfg.advertiseRoutes != [ ]) [
           "--advertise-routes=${lib.concatStringsSep "," cfg.advertiseRoutes}"
         ]
+        # EXPLICIT false, not omission: `tailscale set` leaves omitted
+        # flags at their LIVE value, so merely dropping "--ssh" never
+        # clears a pref set earlier (RunSSH persisted on mailgw,
+        # 2026-12-29 — tailscaled kept intercepting :22 after
+        # ssh.enable went false).
         ++ lib.optionals cfg.ssh.enable [ "--ssh" ]
+        ++ lib.optionals (!cfg.ssh.enable) [ "--ssh=false" ]
         ++ lib.optionals cfg.acceptRoutes [ "--accept-routes" ];
     };
 
