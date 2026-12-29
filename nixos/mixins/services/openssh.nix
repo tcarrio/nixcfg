@@ -18,5 +18,9 @@
     };
   };
   programs.ssh.startAgent = lib.mkOverride 999 true;
-  networking.firewall.allowedTCPPorts = [ 22 ];
+  # NO blanket 22 here (removed 2026-12-29): it overrode
+  # services.openssh.openFirewall = false — the nixpkgs module already
+  # opens 22 when openFirewall (default true), and internet-facing
+  # hosts (mailgw) set it false for tailnet-only ssh. Keep any global
+  # firewall overrides OUT of this mixin.
 }
