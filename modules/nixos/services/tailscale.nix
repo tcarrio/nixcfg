@@ -26,22 +26,24 @@ let
         RemainAfterExit = true;
       };
       script =
-        if s.funnel
-        then ''
-          ${pkgs.tailscale}/bin/tailscale funnel --bg ${s.path}
-        ''
-        else ''
-          ${pkgs.tailscale}/bin/tailscale serve --bg ${s.path}
-        '';
+        if s.funnel then
+          ''
+            ${pkgs.tailscale}/bin/tailscale funnel --bg ${s.path}
+          ''
+        else
+          ''
+            ${pkgs.tailscale}/bin/tailscale serve --bg ${s.path}
+          '';
       # serve off removes the binding; funnel off likewise.
       preStop =
-        if s.funnel
-        then ''
-          ${pkgs.tailscale}/bin/tailscale funnel --${s.path} off || true
-        ''
-        else ''
-          ${pkgs.tailscale}/bin/tailscale serve --${s.path} off || true
-        '';
+        if s.funnel then
+          ''
+            ${pkgs.tailscale}/bin/tailscale funnel --${s.path} off || true
+          ''
+        else
+          ''
+            ${pkgs.tailscale}/bin/tailscale serve --${s.path} off || true
+          '';
     };
   };
 in
@@ -164,28 +166,27 @@ in
     # then); boots are covered by the Wants= pull.
     #
     # tailscale serve units (below) merge into the same attrset.
-    systemd.services =
-      lib.mkMerge (
-        [
-          {
-            tailscaled-set = {
-              serviceConfig.RemainAfterExit = true;
-              # ExecStart (the generated script path) is the trigger:
-              # it changes exactly when the flags change. Real NixOS
-              # resolves it to a single string; lib.toList also
-              # tolerates a list. GUARD: with every extraSetFlag off
-              # (no ssh/routes/exit-node/accept-routes) the nixpkgs
-              # module omits ExecStart entirely and the bare reference
-              # fails eval ("attribute 'ExecStart' missing", mailgw
-              # 2026-12-29) — no flags means nothing to restart on.
-              restartTriggers = lib.optionals
-                (config.systemd.services.tailscaled-set.serviceConfig ? ExecStart)
-                (lib.toList config.systemd.services.tailscaled-set.serviceConfig.ExecStart);
-            };
-          }
-        ]
-        ++ map serveUnit cfg.services
-      );
+    systemd.services = lib.mkMerge (
+      [
+        {
+          tailscaled-set = {
+            serviceConfig.RemainAfterExit = true;
+            # ExecStart (the generated script path) is the trigger:
+            # it changes exactly when the flags change. Real NixOS
+            # resolves it to a single string; lib.toList also
+            # tolerates a list. GUARD: with every extraSetFlag off
+            # (no ssh/routes/exit-node/accept-routes) the nixpkgs
+            # module omits ExecStart entirely and the bare reference
+            # fails eval ("attribute 'ExecStart' missing", mailgw
+            # 2026-12-29) — no flags means nothing to restart on.
+            restartTriggers = lib.optionals (config.systemd.services.tailscaled-set.serviceConfig ? ExecStart) (
+              lib.toList config.systemd.services.tailscaled-set.serviceConfig.ExecStart
+            );
+          };
+        }
+      ]
+      ++ map serveUnit cfg.services
+    );
 
     # Forwarding roles (exitNode, advertiseRoutes) need kernel IP
     # forwarding — host-base already sets net.ipv4.ip_forward and
