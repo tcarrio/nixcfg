@@ -32,6 +32,7 @@
 	"hosts": {
 		"obsidian":                "100.126.103.29",
 		"glass":                   "100.123.199.108",
+		"gokin":                   "100.127.161.36",
 		"google-pixel-6a":         "100.77.57.123",
 		"motorola-razr-plus-2024": "100.127.130.27",
 		"nas-ds418-00":            "100.85.25.62",
@@ -67,6 +68,13 @@
 
 		// "open" resources allow ALL connections.
 		{"action": "accept", "src": ["*"], "dst": ["tag:open:*"]},
+
+		// phone (herdr SSH client) may reach gokin's tailnet-only sshd
+		{
+			"action": "accept",
+			"src":    ["motorola-razr-plus-2024"],
+			"dst":    ["gokin:22"],
+		},
 
 		// media server proxy connection
 		{
@@ -248,7 +256,7 @@
 		},
 		{
 			"src": "motorola-razr-plus-2024",
-			"accept": ["nas-ds418-00:5000", "nas-ds418-00:5001"],
+			"accept": ["gokin:22", "nas-ds418-00:5000", "nas-ds418-00:5001"],
 			"deny": ["nas-ds418-00:22"],
 		},
 		{

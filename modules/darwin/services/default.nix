@@ -6,6 +6,7 @@ _: {
     ./homebrew.nix
     ./launchd-limits.nix
     ./nextdns.nix
+    ./openssh.nix
     ./xcode.nix
   ];
 }

@@ -3,7 +3,12 @@
 # RAM:         16GB DDR4
 # SATA:        500GB SSD
 
-{ pkgs, ... }:
+{
+  config,
+  pkgs,
+  tailnetMatrix,
+  ...
+}:
 {
   # Bluebox has an unfree license
   nixpkgs.config.allowUnfree = true;
@@ -40,4 +45,13 @@
     "opencode-desktop"
     "synology-drive"
   ];
+
+  # SSH reachable only over the tailnet (e.g. herdr on the phone):
+  # sshd binds the Tailscale address only — never 0.0.0.0/loopback.
+  oxc.services.openssh = {
+    enable = true;
+    listenAddress = tailnetMatrix."gokin";
+  };
+
+  users.users.tcarrio.openssh.authorizedKeys.keys = config.oxc.ssh.matrix.groups.mobile_keys;
 }
