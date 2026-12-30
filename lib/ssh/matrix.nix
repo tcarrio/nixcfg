@@ -16,6 +16,7 @@ rec {
 
     privileged_users = with systems; [
       gokin.tcarrio
+      gokin.noprompt
       obsidian.host
       obsidian.tcarrio
       manualKeys.yubikeyFido

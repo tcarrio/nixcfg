@@ -17,6 +17,13 @@
 {
   gokin = {
     tcarrio = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBMraFs21gOnLAfu27wDvjdR5Z9xEDFetHeTKNjVA89HkM/8LGSS3Zch26/nEMZKqFPYNxhb7MoWVWUGsckOimeY= Secured-TouchID-Key@secretive.gokin.local";
+    # TouchID key above: Secretive refuses non-interactive signing —
+    # BatchMode ssh (nix copy, unattended nixos-rebuild) can never use
+    # it. noprompt is the automation/deploy half (same agent, no user
+    # interaction); baked into the droplet bootstrap image, added here
+    # 2026-12-30 so steady-state root deploy login (wrasse — no ts-ssh
+    # by doctrine) can run unattended.
+    noprompt = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEcwjBDRXg5VsSheH3SX0mx+LIO0LYwS64APlxF0pW68Xl2K2r/+CjmkZjVFS1IgZXjyDot8qZgMVXIMAnjydcM= GitHub-NoPrompt-Gokin@secretive.gokin.local";
   };
 
   # Obsidian desktop
