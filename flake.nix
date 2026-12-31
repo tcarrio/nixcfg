@@ -175,12 +175,60 @@
           ];
         };
 
+        # AMD desktop profile (see eru hosts/obsidian): Ryzen AM4 box
+        # with discrete NVIDIA GPU.
+        hardware-amd-pc = {
+          imports = with inputs.nixos-hardware.nixosModules; [
+            common-cpu-amd
+            common-pc
+            common-pc-ssd
+          ];
+        };
+
         # Individual mixins external host trees compose into their builds
         # (host trees cannot reach nixcfg's mixin directory by path).
         agenix-pq = import ./modules/nixos/services/agenix-pq;
         grub-legacy-boot = import ./nixos/mixins/hardware/grub-legacy-boot.nix;
         media-group = import ./nixos/mixins/permissions/groups/media.nix;
         users-archon = import ./nixos/mixins/users/archon;
+
+        # GTX 1080 Ti (Pascal, CC 6.1) — legacy_580 driver branch,
+        # modesetting, Vulkan tools (eru hosts/obsidian).
+        gtx-1080ti = import ./nixos/mixins/hardware/gtx-1080ti.nix;
+
+        # systemd-boot loader mixin (eru hosts/obsidian).
+        systemd-boot = import ./nixos/mixins/hardware/systemd-boot.nix;
+
+        # PipeWire audio stack (eru hosts/obsidian). Demands the
+        # `desktop` module arg — the consumer sets
+        # `_module.args.desktop` (string or null).
+        pipewire = import ./nixos/mixins/services/pipewire.nix;
+
+        # Roccat peripheral mixin (eru hosts/obsidian). Demands the
+        # `username` module arg — the consumer sets
+        # `_module.args.username`.
+        roccat = import ./nixos/mixins/hardware/roccat.nix;
+
+        # The tcarrio user (eru hosts/obsidian). sshMatrix is injected
+        # here so consumers need nothing beyond the import; the
+        # `desktop` module arg (string vs null) selects the user's
+        # desktop packages and stays consumer-owned.
+        users-tcarrio = {
+          _module.args.sshMatrix = import ./lib/ssh/matrix.nix;
+          imports = [ ./nixos/mixins/users/tcarrio ];
+        };
+
+        # The desktop mixin tree (GNOME/GDM etc. — formerly reached via
+        # mkHost's `desktop` specialArg). The consumer sets
+        # `_module.args.desktop` to the desktop name and imports this;
+        # nixcfg's locked `inputs` (zen-browser bridge inside the tree)
+        # are injected here. Declarative-flatpak extras
+        # (inputs.flatpaks) stay mkHost-internal: host-base already
+        # provides the oxc.desktop.flatpak option + basic enable.
+        desktop-mixins = {
+          _module.args.inputs = inputs;
+          imports = [ ./nixos/mixins/desktop ];
+        };
       };
       homeManagerModules = {
         default = import ./modules/home-manager/default.nix;
